@@ -15,10 +15,14 @@ let dropdownOptions = {
 };
 // Tables whose options are shown alphabetically (the rest keep database order, e.g. seasons)
 const alphabeticalTables = ['ingredient', 'unit', 'cuisine', 'source'];
-// Options picked in multiselect dropdowns (inputs with data-multiselect="tableName"), keyed by table name
-let selectedOptions = {
-    source: [], // Authors
+const metadataFields = {
+    source: 'sources',
+    cuisine: 'cuisines',
+    season: 'seasons',
+    type: 'types',
+    meal: 'meals',
 };
+const selectedOptions = Object.fromEntries(Object.keys(metadataFields).map(field => [field, []]));
 // Frontend ID of the ingredient being edited in the add-ingredient panel, or null when adding a new one
 let editingIngredientId = null;
 // ID of the recipe being edited (from ?id= or after its first save), or null when creating a new one
@@ -111,9 +115,8 @@ function closeCreateIngredient() {
 
 // Fills a dropdown list with the given option rows
 function renderDropdownOptions(inputElem, rows) {
-    let listContainer = inputElem.nextElementSibling.nextElementSibling; // Get the div.dropdown-list-container
+    let listContainer = getDropdownList(inputElem);
     let list = listContainer.querySelector('.dropdown-list'); // Get the ul.dropdown-list
-    let hiddenInput = inputElem.nextElementSibling; // Get the hidden input
     let picked = selectedOptions[inputElem.dataset.multiselect];
     if (picked) {
         rows = rows.filter(row => !picked.some(option => option.id === row.id)); // Hide options already picked
@@ -131,7 +134,7 @@ function renderDropdownOptions(inputElem, rows) {
         // Use mousedown to prevent input from losing focus before click
         listItem.onmousedown = (e) => {
             e.preventDefault();
-            selectOption(inputElem, hiddenInput, listItem);
+            selectOption(inputElem, listItem);
         };
         list.append(listItem);
     });
@@ -148,20 +151,20 @@ function optionFilter(inputElem, tableName) {
     renderDropdownOptions(inputElem, filteredOptions);
 
     // If the input is cleared, also clear the hidden ID
-    if (queryString === "") {
+    if (queryString === "" && !inputElem.dataset.multiselect) {
         inputElem.nextElementSibling.value = "";
     }
 }
 
 // Handles selection of an option from the searchable dropdown list
-function selectOption(inputElem, hiddenInput, listItem) {
+function selectOption(inputElem, listItem) {
     if (inputElem.dataset.multiselect) {
         addSelectedOption(inputElem, { id: listItem.dataset.id, name: listItem.innerText });
     } else {
         inputElem.value = listItem.innerText;
-        hiddenInput.value = listItem.dataset.id;
+        inputElem.nextElementSibling.value = listItem.dataset.id;
     }
-    inputElem.nextElementSibling.nextElementSibling.style.display = 'none'; // Hide the dropdown list
+    getDropdownList(inputElem).style.display = 'none';
 }
 
 // Adds an option to a multiselect's picked options and clears the input for the next one
@@ -206,11 +209,15 @@ function showDropdown(inputElem, tableName, showAllOnFocus) {
     renderDropdownOptions(inputElem, showAllOnFocus ? dropdownOptions[tableName] : []);
 }
 
+function getDropdownList(inputElem) {
+    return inputElem.parentElement.querySelector('.dropdown-list-container');
+}
+
 // Hides the dropdown list when input loses focus
 function hideDropdown(inputElem) {
     // A small delay allows the click event on the list item to register
     setTimeout(() => {
-        inputElem.nextElementSibling.nextElementSibling.style.display = 'none';
+        getDropdownList(inputElem).style.display = 'none';
     }, 150);
 }
 
@@ -307,13 +314,13 @@ async function saveRecipe() {
     recipeData.parseIngredients(processEditor);     // Populates recipeData.ingredients
     
     // Get metadata
-    recipeData.sources = selectedOptions.source.map(option => option.id);
+    const metadataIDs = {};
+    for (const [field, plural] of Object.entries(metadataFields)) {
+        recipeData[plural] = selectedOptions[field].map(option => option.id);
+        metadataIDs[`${field}IDs`] = recipeData[plural];
+    }
     recipeData.sourceLink = normalizeLink(document.getElementById('recipe-source-link-input').value);
     recipeData.yield = document.getElementById('recipe-yield-input').value;
-    recipeData.cuisine = document.getElementById('recipe-cuisine-id').value;
-    recipeData.season = document.getElementById('recipe-season-id').value;
-    recipeData.type = document.getElementById('recipe-type-id').value;
-    recipeData.meal = document.getElementById('recipe-meal-id').value;
     recipeData.listAsIngredient = document.getElementById('recipe-list-as-ingredient').checked;
 
     // Prepare data for backend. Stringify arrays as PHP expects JSON strings.
@@ -323,13 +330,9 @@ async function saveRecipe() {
         process: JSON.stringify(recipeData.process),
         notes: JSON.stringify(recipeData.notes),
         ingredients: JSON.stringify(recipeData.ingredients), // This will contain frontend IDs and DB IDs
-        ...(recipeData.sources.length > 0 ? { sourceIDs: recipeData.sources} : {}),
+        ...metadataIDs,
         ...(recipeData.sourceLink.length > 0 ? { sourceLink: recipeData.sourceLink} : {}),
         ...(recipeData.yield.length > 0 ? { yield: recipeData.yield} : {}),
-        ...(recipeData.cuisine.length > 0 ? { cuisineID: recipeData.cuisine} : {}),
-        ...(recipeData.season.length > 0 ? { seasonID: recipeData.season} : {}),
-        ...(recipeData.meal.length > 0 ? { mealID: recipeData.meal} : {}),
-        ...(recipeData.type.length > 0 ? { typeID: recipeData.type} : {}),
         listAsIngredient: recipeData.listAsIngredient,
         ...(editingRecipeId ? { id: editingRecipeId } : {}), // Updates the recipe instead of creating a new one
     };
@@ -369,13 +372,10 @@ async function loadRecipeForEdit(recipeId) {
     document.getElementById('recipe-yield-input').value = recipe.yield ?? '';
     document.getElementById('recipe-source-link-input').value = recipe.sourceLink ?? '';
     document.getElementById('recipe-list-as-ingredient').checked = recipe.listAsIngredient;
-    ['cuisine', 'season', 'type', 'meal'].forEach(field => {
-        const id = recipe[`${field}ID`];
-        document.getElementById(`recipe-${field}-input`).value = id ? recipe[field] : '';
-        document.getElementById(`recipe-${field}-id`).value = id ?? '';
-    });
-    selectedOptions.source = recipe.sourceIDs.map((id, i) => ({ id, name: recipe.sources[i] }));
-    renderSelectedOptions(document.getElementById('recipe-source-input'));
+    for (const [field, plural] of Object.entries(metadataFields)) {
+        selectedOptions[field] = recipe[`${field}IDs`].map((id, i) => ({ id, name: recipe[plural][i] }));
+        renderSelectedOptions(document.getElementById(`recipe-${field}-input`));
+    }
 
     // Saved ingredients keyed by frontend ID, as the Ingredient objects stored on the editor's ingredient nodes
     const ingredients = new Map();
@@ -498,7 +498,6 @@ async function handleMetadataOptionAddition(event, inputElem, tableName) {
         event.preventDefault();
 
         const inputValue = inputElem.value.trim();
-        const hiddenInput = inputElem.nextElementSibling; // The hidden ID input
 
         if (inputValue === "") {
             displayMessage("Please enter a value.", 'error');
@@ -506,28 +505,15 @@ async function handleMetadataOptionAddition(event, inputElem, tableName) {
         }
 
         let currentOptions = dropdownOptions[tableName];
-        let optionExists = false;
-        let existingOptionId = null;
 
         // Check if the option already exists in the local cache (case-insensitive)
         const foundOption = currentOptions.find(option => option.name.toLowerCase() === inputValue.toLowerCase());
 
         if (foundOption) {
-            optionExists = true;
-            existingOptionId = foundOption.id;
-        }
-
-        if (optionExists) {
-            // If it exists locally, ensure the hidden ID is set correctly
-            if (inputElem.dataset.multiselect) {
-                addSelectedOption(inputElem, foundOption);
-            } else {
-                inputElem.value = foundOption.name; // Use the exact name from the cache
-                hiddenInput.value = existingOptionId;
-            }
+            addSelectedOption(inputElem, foundOption);
             displayMessage(`"${inputValue}" already exists.`, 'info');
             // Hide the dropdown list as an option has been selected/confirmed
-            inputElem.nextElementSibling.nextElementSibling.style.display = 'none';
+            getDropdownList(inputElem).style.display = 'none';
         } else {
             // Option does not exist, add it to the database
             try {
@@ -543,17 +529,10 @@ async function handleMetadataOptionAddition(event, inputElem, tableName) {
                         currentOptions.push(newOption);
                     }
 
-                    if (inputElem.dataset.multiselect) {
-                        addSelectedOption(inputElem, newOption);
-                    } else {
-                        inputElem.value = newOption.name; // Set the input value to the exact name sent/confirmed
-                        hiddenInput.value = newOption.id; // Set the hidden ID
-                    }
+                    addSelectedOption(inputElem, newOption);
 
                     displayMessage(response.message, 'success');
-                    // Re-render the dropdown list to include the newly added item
-                    showDropdown(inputElem, tableName, true); // Pass true to show all options, effectively re-rendering
-                    inputElem.nextElementSibling.nextElementSibling.style.display = 'none'; // Hide the dropdown after selection
+                    getDropdownList(inputElem).style.display = 'none';
                 } else {
                     displayMessage(response.error || `Failed to add new ${tableName} option.`, 'error');
                 }

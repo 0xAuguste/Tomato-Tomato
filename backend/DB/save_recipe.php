@@ -47,10 +47,18 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         echo json_encode(["message" => "Source link must start with http:// or https://."]);
         exit();
     }
-    $cuisineID = isset($input['cuisineID']) ? $input['cuisineID'] : null;
-    $mealID = isset($input['mealID']) ? $input['mealID'] : null;
-    $seasonID = isset($input['seasonID']) ? $input['seasonID'] : null;
-    $typeID = isset($input['typeID']) ? $input['typeID'] : null;
+    $metadataTables = ['cuisine' => 'recipe_cuisines', 'meal' => 'recipe_meals', 'season' => 'recipe_seasons', 'type' => 'recipe_types'];
+    $metadataIDs = [];
+    foreach (array_keys($metadataTables) as $field) {
+        $key = $field . 'IDs';
+        $ids = array_key_exists($key, $input) ? $input[$key] : [];
+        if (!is_array($ids) || array_values($ids) !== $ids || array_filter($ids, static fn($id) => !is_string($id) || trim($id) === '')) {
+            http_response_code(400);
+            echo json_encode(["message" => "$key must be an array of nonempty IDs."]);
+            exit();
+        }
+        $metadataIDs[$field] = array_unique($ids);
+    }
     $listAsIngredient = !empty($input['listAsIngredient']) ? 1 : 0; // Show this recipe in the ingredient dropdown
     $editingRecipeID = isset($input['id']) && is_string($input['id']) && $input['id'] !== '' ? $input['id'] : null; // Set when updating an existing recipe
 
@@ -153,48 +161,15 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             }
         }
 
-        // Insert into recipe_cuisines
-        if ($cuisineID) {
-            $sql_recipe_cuisine = "INSERT INTO recipe_cuisines (id, recipeID, cuisineID) VALUES (:id, :recipeID, :cuisineID)";
-            $stmt_recipe_cuisine = $pdo->prepare($sql_recipe_cuisine);
-            $recipeCuisineID = generate_uuid_v4();
-            $stmt_recipe_cuisine->bindParam(':id', $recipeCuisineID);
-            $stmt_recipe_cuisine->bindParam(':recipeID', $recipeID);
-            $stmt_recipe_cuisine->bindParam(':cuisineID', $cuisineID);
-            $stmt_recipe_cuisine->execute();
-        }
-
-        // Insert into recipe_meals
-        if ($mealID) {
-            $sql_recipe_meal = "INSERT INTO recipe_meals (id, recipeID, mealID) VALUES (:id, :recipeID, :mealID)";
-            $stmt_recipe_meal = $pdo->prepare($sql_recipe_meal);
-            $recipeMealID = generate_uuid_v4();
-            $stmt_recipe_meal->bindParam(':id', $recipeMealID);
-            $stmt_recipe_meal->bindParam(':recipeID', $recipeID);
-            $stmt_recipe_meal->bindParam(':mealID', $mealID);
-            $stmt_recipe_meal->execute();
-        }
-
-        // Insert into recipe_seasons
-        if ($seasonID) {
-            $sql_recipe_season = "INSERT INTO recipe_seasons (id, recipeID, seasonID) VALUES (:id, :recipeID, :seasonID)";
-            $stmt_recipe_season = $pdo->prepare($sql_recipe_season);
-            $recipeSeasonID = generate_uuid_v4();
-            $stmt_recipe_season->bindParam(':id', $recipeSeasonID);
-            $stmt_recipe_season->bindParam(':recipeID', $recipeID);
-            $stmt_recipe_season->bindParam(':seasonID', $seasonID);
-            $stmt_recipe_season->execute();
-        }
-
-        // Insert into recipe_types
-        if ($typeID) {
-            $sql_recipe_type = "INSERT INTO recipe_types (id, recipeID, typeID) VALUES (:id, :recipeID, :typeID)";
-            $stmt_recipe_type = $pdo->prepare($sql_recipe_type);
-            $recipeTypeID = generate_uuid_v4();
-            $stmt_recipe_type->bindParam(':id', $recipeTypeID);
-            $stmt_recipe_type->bindParam(':recipeID', $recipeID);
-            $stmt_recipe_type->bindParam(':typeID', $typeID);
-            $stmt_recipe_type->execute();
+        foreach ($metadataTables as $field => $table) {
+            if (!$metadataIDs[$field]) {
+                continue;
+            }
+            $column = $field . 'ID';
+            $stmt = $pdo->prepare("INSERT INTO $table (id, recipeID, $column) VALUES (?, ?, ?)");
+            foreach ($metadataIDs[$field] as $id) {
+                $stmt->execute([generate_uuid_v4(), $recipeID, $id]);
+            }
         }
 
         $pdo->commit(); // Commit the transaction if all insertions are successful
