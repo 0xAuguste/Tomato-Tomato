@@ -342,11 +342,10 @@ async function saveRecipe() {
         console.log(recipePayload);
         const response = await saveRecipeEntry(recipePayload); // send data to backend
         console.log(response);
-        displayMessage(response.message, 'success');
-        if (!editingRecipeId) {
-            setEditMode(response.recipe_id); // Saving again updates this recipe instead of creating a duplicate
-            history.replaceState(null, '', `?id=${encodeURIComponent(editingRecipeId)}`);
+        if (typeof response?.recipe_id !== 'string' || !response.recipe_id.trim()) {
+            throw new Error('Save response is missing the recipe ID.');
         }
+        window.location.replace(`/recipe/?id=${encodeURIComponent(response.recipe_id)}`);
     } catch (error) {
         console.error("Failed to save recipe:", error);
         displayMessage(error.loggedOut ? error.message : "Error saving recipe. Check console for details.", 'error');
