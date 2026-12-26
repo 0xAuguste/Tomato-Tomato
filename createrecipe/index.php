@@ -30,10 +30,11 @@ requireLoginPage(); // Before any output, so the redirect header can be sent
 
 		<h4 class="section-label">Process</h4>
 		<div name="recipe-process" id="recipe-process" class="user-input text-entry"></div>
-		<p id="shift-note"><b>Shift + Return</b> to add an ingredient &nbsp;·&nbsp; <b>#</b> to toggle a section header</p>
+		<p class="editor-shortcuts"><b>Shift + Return</b> to add an ingredient &nbsp;·&nbsp; <b>#</b> to toggle a section header</p>
 
 		<h4 class="section-label">Notes</h4>
 		<div name="recipe-notes" id="recipe-notes" class="user-input text-entry"></div>
+		<p class="editor-shortcuts"><b>Tab</b> to indent a list item &nbsp;·&nbsp; <b>Shift + Tab</b> to outdent</p>
 
 		<h4 class="section-label">Other Optional Info</h4>
 		<div id="recipe-metadata-bottom">

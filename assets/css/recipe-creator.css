@@ -35,7 +35,6 @@ input:focus {
 }
 #recipe-notes {
     min-height: 50px;
-    margin-bottom: 4rem;
 }
 .text-entry {
     border-radius: 5px;
@@ -206,7 +205,7 @@ input:focus {
     display: none;
 }
 
-#shift-note {
+.editor-shortcuts {
     display: block;
     font-size: 0.8rem;
     font-family: 'Poppins', sans-serif;

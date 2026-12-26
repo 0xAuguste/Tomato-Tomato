@@ -67,7 +67,7 @@ function processParagraph(segments, linkedRecipes) {
     return p;
 }
 
-// Returns a flat list of paragraphs, as written in the editor (recipeEditor.js)
+// Returns a list of paragraphs, with nested lists in the Notes section.
 function processList(block, linkedRecipes) {
     const list = document.createElement(block.ordered ? 'ol' : 'ul');
     list.classList.add('recipe-list');
@@ -76,7 +76,15 @@ function processList(block, linkedRecipes) {
     }
     block.items.forEach(item => {
         const li = document.createElement('li');
-        li.appendChild(processParagraph(item, linkedRecipes));
+        if (Array.isArray(item)) {
+            li.appendChild(processParagraph(item, linkedRecipes));
+        } else {
+            item.blocks.forEach(child => {
+                li.appendChild(child.type === 'list'
+                    ? processList(child, linkedRecipes)
+                    : processParagraph(child.content, linkedRecipes));
+            });
+        }
         list.appendChild(li);
     });
     return list;
