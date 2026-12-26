@@ -68,11 +68,9 @@
 .linked-recipe:hover {
     color: var(--dark-fava);
 }
-.orphan {
-    margin-left: 2rem;
-}
-.recipe-paragraph:has(.orphan) {
+.ingredient-paragraph {
     margin: -3px 0 5px;
+    padding-inline-start: 2rem;
 }
 .section-header {
     margin-top: 1.5rem;
@@ -107,7 +105,7 @@
     #recipe-process::before {
         margin-bottom: 2rem;
     }
-    .orphan {
-        margin-left: 1rem;
+    .ingredient-paragraph {
+        padding-inline-start: 1rem;
     }
 }

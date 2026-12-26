@@ -187,8 +187,8 @@ input:focus {
     font-weight: 700;
     cursor: pointer;
 }
-.orphan {
-    margin-left: 2rem;
+.ingredient-paragraph {
+    padding-inline-start: 2rem;
 }
 
 #create-ingredient-panel {

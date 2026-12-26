@@ -152,8 +152,9 @@ async function loadAndDisplayRecipe(recipeId) {
                     processDiv.appendChild(header);
                 } else if (block.type === 'paragraph') {
                     const p = processParagraph(block.content, linkedRecipes);
-                    if (block.content.length === 1 && block.content[0].type === 'ingredient') {
-                        p.firstChild.classList.add('orphan');
+                    const first = block.content.find(segment => segment.type !== 'text' || segment.text.trim());
+                    if (first?.type === 'ingredient') {
+                        p.classList.add('ingredient-paragraph');
                     }
                     processDiv.appendChild(p);
                 } else if (block.type === 'list') {
