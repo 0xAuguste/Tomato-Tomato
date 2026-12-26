@@ -41,11 +41,10 @@ const IngredientNode = Node.create({
         return node.attrs.displayText;
     },
 
-    // Mark ingredients that sit alone in a top-level paragraph (not a list item) as .orphan. Whitespace-only
-    // text is ignored, matching how recipeData.js saves paragraphs and how recipeViewer.js applies .orphan
+    // Indent top-level paragraphs that start with an ingredient, skipping whitespace-only text.
     addProseMirrorPlugins() {
         return [new Plugin({
-            key: new PluginKey('orphanIngredient'),
+            key: new PluginKey('ingredientParagraph'),
             props: {
                 decorations(state) {
                     const decorations = [];
@@ -53,15 +52,15 @@ const IngredientNode = Node.create({
                         if (node.type.name !== 'paragraph') {
                             return;
                         }
-                        const segments = [];
-                        node.forEach((child, offset) => {
-                            if (!child.isText || child.text.trim()) {
-                                segments.push({ child, offset });
+                        for (let i = 0; i < node.childCount; i++) {
+                            const child = node.child(i);
+                            if (child.isText && !child.text.trim()) {
+                                continue;
                             }
-                        });
-                        if (segments.length === 1 && segments[0].child.type.name === 'ingredient') {
-                            const from = pos + 1 + segments[0].offset;
-                            decorations.push(Decoration.node(from, from + segments[0].child.nodeSize, { class: 'orphan' }));
+                            if (child.type.name === 'ingredient') {
+                                decorations.push(Decoration.node(pos, pos + node.nodeSize, { class: 'ingredient-paragraph' }));
+                            }
+                            break;
                         }
                     });
                     return DecorationSet.create(state.doc, decorations);
