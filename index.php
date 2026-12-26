@@ -35,6 +35,28 @@ $loggedIn = isLoggedIn(); // Starts the session before any output, so the header
 				<div id="tag-filters"></div> <!-- One dropdown per category (tagFilter.js) -->
 			</div>
 			<div id="filter-pills"></div> <!-- Picked tags from every dropdown, shown even while the filters are hidden -->
+			<svg id="recipe-divider" viewBox="8 22 244 22" aria-hidden="true" focusable="false">
+				<defs>
+					<path id="divider-leaf" d="M0 0C-3-2-6-6-5-9C-5-12-2-14 0-17C3-14 6-11 6-8C7-5 4-1 0 0Z"/>
+					<g id="divider-sprig">
+						<path d="M12 34C51.3 20 90.7 44 130 34" fill="none" stroke="currentColor" stroke-width="1.05" stroke-linecap="round"/>
+						<g fill="currentColor">
+							<use href="#divider-leaf" transform="translate(18 32.1) rotate(-78) scale(.36)"/>
+							<use href="#divider-leaf" transform="translate(33 29.7) rotate(-39) scale(.45)"/>
+							<use href="#divider-leaf" transform="translate(48 29.8) rotate(-137) scale(.39)"/>
+							<use href="#divider-leaf" transform="translate(63 31.3) rotate(-29) scale(.52)"/>
+							<use href="#divider-leaf" transform="translate(78 33.6) rotate(-148) scale(.47)"/>
+							<use href="#divider-leaf" transform="translate(93 35.6) rotate(-20) scale(.47)"/>
+							<use href="#divider-leaf" transform="translate(107 36.5) rotate(-148) scale(.4)"/>
+							<use href="#divider-leaf" transform="translate(118 36.1) rotate(-25) scale(.33)"/>
+						</g>
+					</g>
+				</defs>
+				<g transform="translate(0 66) scale(1 -1)">
+					<use href="#divider-sprig"/>
+					<use href="#divider-sprig" transform="translate(260 0) scale(-1 1)"/>
+				</g>
+			</svg>
 		</div>
 	</header>
 

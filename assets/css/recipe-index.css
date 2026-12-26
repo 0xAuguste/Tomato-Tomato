@@ -40,12 +40,12 @@
     width: min(var(--filter-column-width), 44rem);
     margin: min(6rem, 12dvh) auto 0;
 }
-#recipe-filters::after { /* Short centered rule above the recipes, like the recipe viewer's */
-    content: '';
+#recipe-divider {
     display: block;
-    width: 33%; /* About 30% of the page column, since the filters are a bit narrower */
-    margin: 1.5rem auto 0;
-    border-top: 1px solid var(--chalkboard);
+    width: 43%;
+    height: auto;
+    margin: 1rem auto 0;
+    color: var(--chalkboard);
 }
 #tag-filters {
     display: grid;
