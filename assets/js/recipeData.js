@@ -8,10 +8,10 @@ class RecipeData {
         this.yield = "";
         this.sources = []; // Author (source table) IDs
         this.sourceLink = "";
-        this.cuisine = "";
-        this.meal = "";
-        this.season = "";
-        this.type = "";
+        this.cuisines = [];
+        this.meals = [];
+        this.seasons = [];
+        this.types = [];
         this.listAsIngredient = false; // Show this recipe in the ingredient dropdown
     }
 

@@ -46,7 +46,6 @@ requireLoginPage(); // Before any output, so the redirect header can be sent
                 <!-- Authors are stored in the source table. Picked authors are kept in selectedOptions.source (createRecipe.js) and shown below -->
                 <div class="dropdown-container">
                     <input type="text" id="recipe-source-input" class="dropdown-input" autocomplete="off" data-multiselect="source" onkeyup="optionFilter(this, 'source')" onblur="hideDropdown(this)">
-                    <input type="hidden" id="recipe-source-id">
                     <div class="dropdown-list-container"><ul class="dropdown-list"></ul></div>
                 </div>
                 <div class="selected-options"></div>
@@ -56,45 +55,49 @@ requireLoginPage(); // Before any output, so the redirect header can be sent
                 <input type="url" id="recipe-source-link-input" class="user-input" autocomplete="off">
             </div>
 			<div class="metadata-field user-input">
-                <div class="section-label" onclick="document.getElementById('recipe-cuisine-input').focus()">Cuisine</div>
+                <label class="section-label" for="recipe-cuisine-input">Cuisine</label>
                 <div class="dropdown-container">
-                    <input type="text" id="recipe-cuisine-input" class="dropdown-input" autocomplete="off"
+                    <input type="text" id="recipe-cuisine-input" class="dropdown-input" autocomplete="off" data-multiselect="cuisine"
                         onkeyup="optionFilter(this, 'cuisine')"
                         onfocus="showDropdown(this, 'cuisine', true)"
+                        onclick="optionFilter(this, 'cuisine')"
                         onblur="hideDropdown(this)">
-                    <input type="hidden" id="recipe-cuisine-id">
                     <div class="dropdown-list-container"><ul class="dropdown-list"></ul></div>
                 </div>
+                <div class="selected-options"></div>
             </div>
             <div class="metadata-field user-input">
-                <div class="section-label" onclick="document.getElementById('recipe-season-input').focus()">Season</div>
+                <label class="section-label" for="recipe-season-input">Season</label>
                 <div class="dropdown-container">
-                    <input type="text" id="recipe-season-input" class="dropdown-input" readonly
+                    <input type="text" id="recipe-season-input" class="dropdown-input" data-multiselect="season" readonly
                         onfocus="showDropdown(this, 'season', true)"
+                        onclick="showDropdown(this, 'season', true)"
                         onblur="hideDropdown(this)">
-                    <input type="hidden" id="recipe-season-id">
                     <div class="dropdown-list-container"><ul class="dropdown-list"></ul></div>
                 </div>
+                <div class="selected-options"></div>
             </div>
             <div class="metadata-field user-input">
-                <div class="section-label" onclick="document.getElementById('recipe-type-input').focus()">Type</div>
+                <label class="section-label" for="recipe-type-input">Type</label>
                 <div class="dropdown-container">
-                    <input type="text" id="recipe-type-input" class="dropdown-input" readonly
+                    <input type="text" id="recipe-type-input" class="dropdown-input" data-multiselect="type" readonly
                         onfocus="showDropdown(this, 'type', true)"
+                        onclick="showDropdown(this, 'type', true)"
                         onblur="hideDropdown(this)">
-                    <input type="hidden" id="recipe-type-id">
                     <div class="dropdown-list-container"><ul class="dropdown-list"></ul></div>
                 </div>
+                <div class="selected-options"></div>
             </div>
             <div class="metadata-field user-input">
-                <div class="section-label" onclick="document.getElementById('recipe-meal-input').focus()">Meal</div>
+                <label class="section-label" for="recipe-meal-input">Meal</label>
                 <div class="dropdown-container">
-                    <input type="text" id="recipe-meal-input" class="dropdown-input" readonly
+                    <input type="text" id="recipe-meal-input" class="dropdown-input" data-multiselect="meal" readonly
                         onfocus="showDropdown(this, 'meal', true)"
+                        onclick="showDropdown(this, 'meal', true)"
                         onblur="hideDropdown(this)">
-                    <input type="hidden" id="recipe-meal-id">
                     <div class="dropdown-list-container"><ul class="dropdown-list"></ul></div>
                 </div>
+                <div class="selected-options"></div>
             </div>
             <div class="metadata-field user-input checkbox-field">
                 <!-- Checked recipes show up in the ingredient dropdown -->
@@ -177,8 +180,8 @@ requireLoginPage(); // Before any output, so the redirect header can be sent
 	</div>
 
 	<script src="/assets/js/db-handler.js?v=1"></script>
-	<script src="/assets/js/recipeData.js?v=3"></script>
-	<script src="/assets/js/createRecipe.js?v=2"></script>
+	<script src="/assets/js/recipeData.js?v=4"></script>
+	<script src="/assets/js/createRecipe.js?v=3"></script>
 	<script type="module" src="/assets/js/recipeEditor.js?v=4"></script>
 </body>
 </html>
