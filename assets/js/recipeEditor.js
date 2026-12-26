@@ -98,11 +98,10 @@ const baseExtensions = [
     UndoRedo,
 ];
 
-// Flat bullet and numbered lists, for the process and notes editors
+// Bullet and numbered lists shared by the process and notes editors
 const listExtensions = [
     BulletList.configure({ HTMLAttributes: { class: 'recipe-list' } }),  // Started by typing "- " or "* "
     OrderedList.configure({ HTMLAttributes: { class: 'recipe-list' } }), // Started by typing "1. "
-    FlatListItem,
 ];
 
 // Creates an editor inside the given container; clicking empty space in the container focuses the end
@@ -122,12 +121,13 @@ window.processEditor = createEditor(document.getElementById('recipe-process'), [
     ...baseExtensions,
     Heading.configure({ levels: [1], HTMLAttributes: { class: 'recipe-paragraph section-header' } }), // Toggled with "#"
     ...listExtensions,
+    FlatListItem,
     IngredientNode,
     ProcessShortcuts,
 ]);
 
-// Notes take paragraphs and lists, but no section headers or ingredients
-window.notesEditor = createEditor(document.getElementById('recipe-notes'), [...baseExtensions, ...listExtensions]);
+// Notes support nested lists via the standard Tab and Shift+Tab shortcuts.
+window.notesEditor = createEditor(document.getElementById('recipe-notes'), [...baseExtensions, ...listExtensions, ListItem]);
 
 // Ingredient node attributes for an Ingredient (from recipeData.js); missing fields become ""
 function ingredientAttrs(ingredient) {
@@ -180,11 +180,15 @@ window.setRecipeContent = function (description, process, notes, ingredients) {
             : { type: 'text', text: segment.text }),
     });
 
-    // A flat list of paragraphs
     const list = block => ({
         type: block.ordered ? 'orderedList' : 'bulletList',
         attrs: block.ordered ? { start: block.start ?? 1 } : {},
-        content: block.items.map(item => ({ type: 'listItem', content: [paragraph(item)] })),
+        content: block.items.map(item => ({
+            type: 'listItem',
+            content: Array.isArray(item)
+                ? [paragraph(item)]
+                : item.blocks.map(child => child.type === 'list' ? list(child) : paragraph(child.content)),
+        })),
     });
 
     const descriptionBlocks = (description || []).map(text => ({ type: 'paragraph', content: textContent(text) }));

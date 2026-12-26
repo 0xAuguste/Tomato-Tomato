@@ -3,7 +3,7 @@ class RecipeData {
         this.name = "";
         this.description = [];
         this.process = [];
-        this.notes = []; // Same format as process, without headers or ingredients
+        this.notes = []; // Paragraphs and lists, including nested lists
         this.ingredients = [];
         this.yield = "";
         this.sources = []; // Author (source table) IDs
@@ -48,24 +48,34 @@ class RecipeData {
                     blocks.push({ type: 'paragraph', content: paragraphContent });
                 }
             } else if (block.type.name === 'bulletList' || block.type.name === 'orderedList') {
-                // Each list item holds one paragraph (lists are flat, see recipeEditor.js); empty items are dropped
-                const items = [];
-                block.forEach(item => {
-                    const itemContent = this.parseParagraph(item.firstChild);
-                    if (itemContent.length > 0) {
-                        items.push(itemContent);
-                    }
-                });
-                if (items.length > 0) {
-                    const list = { type: 'list', ordered: block.type.name === 'orderedList', items };
-                    if (list.ordered) {
-                        list.start = block.attrs.start;
-                    }
-                    blocks.push(list);
-                }
+                const list = this.parseList(block);
+                if (list) blocks.push(list);
             }
         });
         return blocks;
+    }
+
+    parseList(listNode) {
+        const items = [];
+        listNode.forEach(item => {
+            const blocks = [];
+            item.forEach(child => {
+                if (child.type.name === 'paragraph') {
+                    blocks.push({ type: 'paragraph', content: this.parseParagraph(child) });
+                } else if (child.type.name === 'bulletList' || child.type.name === 'orderedList') {
+                    const list = this.parseList(child);
+                    if (list) blocks.push(list);
+                }
+            });
+            if (blocks.some(block => block.type === 'list' || block.content.length > 0)) {
+                // Keep the existing segment-array format for single-paragraph items.
+                items.push(blocks.length === 1 ? blocks[0].content : { blocks });
+            }
+        });
+        if (items.length === 0) return null;
+
+        const ordered = listNode.type.name === 'orderedList';
+        return { type: 'list', ordered, items, ...(ordered ? { start: listNode.attrs.start } : {}) };
     }
 
     // Reads a paragraph node as an array of text and ingredient segments
