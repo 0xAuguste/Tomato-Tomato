@@ -15,12 +15,22 @@ let tagFilters = {}; // createTagFilter results (tagFilter.js), keyed by field (
 document.addEventListener('DOMContentLoaded', async () => {
     const searchInput = document.getElementById('recipe-search');
     searchInput.value = new URLSearchParams(window.location.search).get('q') || ''; // Restore a search from the URL
-    searchInput.addEventListener('input', applyFilters);
+    searchInput.addEventListener('input', updateResults);
     searchInput.addEventListener('keydown', event => {
         if (event.key === 'Escape') {
             searchInput.value = '';
-            applyFilters();
+            updateResults();
         }
+    });
+
+    // The browser can focus a recipe that's in the viewport but behind the sticky header.
+    const header = document.getElementById('recipe-index-header');
+    document.getElementById('recipe-list').addEventListener('focusin', event => {
+        requestAnimationFrame(() => {
+            if (document.activeElement !== event.target) return;
+            const obscuredBy = header.getBoundingClientRect().bottom - event.target.getBoundingClientRect().top;
+            if (obscuredBy > 0) window.scrollBy(0, -Math.ceil(obscuredBy) - 4);
+        });
     });
 
     // "Add filters" shows and hides the filter dropdowns
@@ -65,7 +75,7 @@ async function loadRecipeList() {
             pillContainer: document.getElementById('filter-pills'),
             label: category.label,
             options: options,
-            onChange: applyFilters
+            onChange: updateResults
         });
         const ids = urlParams.get(category.param);
         if (ids) tagFilters[category.field].setSelected(ids.split(','));
@@ -87,6 +97,11 @@ function shuffle(items) {
 // Lowercases and strips accents, so "creme" matches "Crème"
 function normalizeText(text) {
     return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+}
+
+function updateResults() {
+    applyFilters();
+    window.scrollTo(0, 0);
 }
 
 // Function to show only the recipes matching the search box and filters, and keep them in the URL (?q=&cuisine=)

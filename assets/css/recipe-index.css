@@ -1,27 +1,21 @@
 /* Styling for recipe index page */
 
-body { /* Page fills the screen, so only the recipe list scrolls */
-    height: 100dvh;
-    display: flex;
-    flex-direction: column;
-}
-#header {
-    flex-shrink: 0;
+#recipe-index-header {
+    --filter-column-width: min(49.5%, 720px);
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding-bottom: 2rem;
+    background-color: var(--stucco);
 }
 #recipe-body {
-    margin: 6rem auto 0;
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
+    margin: 0 auto;
 }
 #recipe-list {
     list-style: none;
     margin: 0;
     padding: 0 0 4rem;
     text-align: center;
-    flex: 1;
-    overflow-y: auto;
 }
 #recipe-list li {
     margin: 0.8rem 0;
@@ -43,11 +37,10 @@ body { /* Page fills the screen, so only the recipe list scrolls */
     opacity: 1;
 }
 #recipe-filters {
-    width: min(90%, 44rem);
-    margin: 0 auto 2rem;
-    flex-shrink: 0;
+    width: min(var(--filter-column-width), 44rem);
+    margin: min(6rem, 12dvh) auto 0;
 }
-#recipe-filters::after { /* Short centered rule above the recipes, like the recipe viewer's; here so it doesn't scroll with them */
+#recipe-filters::after { /* Short centered rule above the recipes, like the recipe viewer's */
     content: '';
     display: block;
     width: 33%; /* About 30% of the page column, since the filters are a bit narrower */
@@ -225,8 +218,11 @@ body { /* Page fills the screen, so only the recipe list scrolls */
 }
 
 @media (max-width: 700px) {
-    #recipe-body { /* Keep the search bar near the top on small screens */
-        margin-top: 3rem;
+    #recipe-index-header {
+        --filter-column-width: calc(90% - 2.25rem);
+    }
+    #recipe-filters {
+        margin-top: min(3rem, 12dvh);
     }
     #filter-toggle { /* Caret only; the text stays for screen readers */
         font-size: 0;

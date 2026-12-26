@@ -13,15 +13,15 @@ $loggedIn = isLoggedIn(); // Starts the session before any output, so the header
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..800;1,400..800&display=swap">
 	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap">
 	<link href="/assets/css/main.css?v=1" type="text/css" rel="stylesheet">
-	<link href="/assets/css/recipe-index.css?v=1" type="text/css" rel="stylesheet">
+	<link href="/assets/css/recipe-index.css?v=2" type="text/css" rel="stylesheet">
 </head>
 <body>
-	<?php
-	require_once(__ROOT__.'/backend/utils/printers.php');
-	printHeader();
-	?>
+	<header id="recipe-index-header">
+		<?php
+		require_once(__ROOT__.'/backend/utils/printers.php');
+		printHeader();
+		?>
 
-	<div id="recipe-body">
 		<!-- Filters the list as you type or pick tags (recipeIndex.js) -->
 		<div id="recipe-filters">
 			<div id="search-bar">
@@ -36,12 +36,15 @@ $loggedIn = isLoggedIn(); // Starts the session before any output, so the header
 			</div>
 			<div id="filter-pills"></div> <!-- Picked tags from every dropdown, shown even while the filters are hidden -->
 		</div>
+	</header>
+
+	<main id="recipe-body">
 		<!-- Logged-in users get an edit link next to each recipe (recipeIndex.js) -->
 		<ul id="recipe-list"<?php if ($loggedIn) echo ' data-logged-in'; ?>></ul>
-	</div>
+	</main>
 
 	<script src="/assets/js/db-handler.js?v=1"></script>
 	<script src="/assets/js/tagFilter.js?v=1"></script>
-	<script src="/assets/js/recipeIndex.js?v=2"></script>
+	<script src="/assets/js/recipeIndex.js?v=3"></script>
 </body>
 </html>
